@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dating-Konfigurator 💖</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #e0f7ff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+    margin: 0;
+  }
+
+  .container {
+    background: #fff;
+    padding: 25px 20px;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+    width: 100%;
+    max-width: 480px;
+    text-align: center;
+  }
+
+  h1 {
+    color: #1E3A8A;
+    margin-bottom: 10px;
+    font-size: 24px;
+  }
+
+  p {
+    font-size: 18px;
+    margin-bottom: 15px;
+    color: #1E40AF;
+  }
+
+  .gif-container {
+    margin-bottom: 15px;
+  }
+
+  .gif-container img {
+    width: 100%;
+    max-height: 200px;
+    border-radius: 10px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .options button {
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #3B82F6;
+    color: #fff;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background 0.3s;
+    width: 100%;
+  }
+
+  .options button:hover {
+    background: #2563EB;
+  }
+
+  input[type="text"] {
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    width: 100%;
+    font-size: 16px;
+    margin-top: 5px;
+  }
+
+  .next-btn {
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: #1E3A8A;
+    color: #fff;
+    cursor: pointer;
+    font-size: 18px;
+    transition: background 0.3s;
+    width: 100%;
+  }
+
+  .next-btn:hover {
+    background: #374ABE;
+  }
+
+  @media (max-width: 400px) {
+    h1 { font-size: 20px; }
+    p { font-size: 16px; }
+    .options button { font-size: 15px; padding: 10px; }
+    .next-btn { font-size: 16px; padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="app">
+  <h1>💖 Dating-Konfigurator 💖</h1>
+  <p id="text">Willkommen zum Dating-Konfigurator! Drücke "Weiter", um zu starten ➡️</p>
+  <div class="gif-container" id="gif"></div>
+  <div class="options" id="options">
+    <button onclick="nextStep()">Weiter ➡️</button>
+  </div>
+  <div>
+    <button class="next-btn" id="nextBtn" style="display:none;" onclick="nextStep()">Weiter ➡️</button>
+  </div>
+</div>
+
+<script>
+const answers = {};
+let currentStep = -1;
+let selectedOption = null;
+
+const steps = [
+  {
+    question: "🎬 Wähle die Hauptaktivität:",
+    options: [
+      {text: "Kino", gif: "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExaXRnd3B3NmFlbHE2Z2g0NGRnc3E4d3BhOWd3N2dxM2c4cmF0N2kxMSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l0ErRtQDgjMtQcjsI/giphy.gif"},
+      {text: "Bowling", gif: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExNDVnbzg1dWxicmswYmUxN3ZqdDl4Mjd4cTg2ZnU2OTlyeGlpeWd5MCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/1cAlUDMbMougsI15uc/giphy.gif"},
+      {text: "Karting", gif: "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3J6OWVkaHJyemE2Y295Nzk5ZmU5Nm5tMmMyMmdrNnlndG40c2NwYyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/v4hg0foCFqixW/giphy.gif"},
+      {text: "Bergausflug", gif: "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExb3kyd2xqdjVmcXg0bzV3eW5vYnhoMmt0bGh0N253a2UyNWZrdjBodSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/d2jjuAZzDSVLZ5kI/giphy.gif"},
+      {text: "Andere"} // для своего варианта
+    ],
+    key: "aktivitaet"
+  },
+  {
+    question: "🍽️ Bevorzugte Küche:",
+    options: [
+      {text: "Rumänien", gif: "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExdDJrZjZibTMzZTd1YmpzMmZ5c3MyenJwZnN5bHRsb3hvcDdrbjkxOSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Zxua3WgB9WdMrAJAnt/giphy.gif"},
+      {text: "Ukraine", gif: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExajY0NnZxcHF3d3hmNHJzZDZpeXdhYnB3cG8zNXdpNnRxbDAxeGhyeSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Eh7TbwxV6NFBY2rsLf/giphy.gif"},
+      {text: "Frankreich", gif: "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExd2FmOXN6ajk5anhpdnl4aGdndGJmdjl2NTFpand1YzUwOTJvaXZoMyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/C6AyxuZ4QjUzqzVZnj/giphy.gif"},
+      {text: "Asiatisch", gif: "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExMThibWFlZTNtYXp4c205c2c5N2xpNWRiZ3N0bzRweTF6ejk3bWVqeSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/tN1YiOeZmIRKE/giphy.gif"},
+      {text: "Italienisch", gif: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExdmszZ2ZwNGloYmprNjNqNm5mOW92ZDluaDNpa3k2Z2hyc2Y2cDgxaiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/zrm0ZEMId024A5v3HA/giphy.gif"},
+      {text: "Andere"}
+    ],
+    key: "kueche"
+  },
+  {
+    question: "🥤 Möchtest du etwas trinken?",
+    options: [
+      {text: "Ja", gif:"https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExMGdyb3ZzbGJ0c2JtdjNjbDYwcnV3eHVjYmRmamp0ODA3eTkzYTh6MiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/J336VCs1JC42zGRhjH/giphy.gif"},
+      {text: "Nein", gif: "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExYzd2OHBtMWJwbGZydGphOGcyenI0bGp0YzJ6eGg3dWE4MHhibTdwcSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/nR4L10XlJcSeQ/giphy.gif"},
+      {text: "Andere"}
+    ],
+    key: "getraenk"
+  },
+  {
+    question: "🎨 Wähle die Farbe des Tages:",
+    options: [
+      {text: "Gelb", gif: "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExaWg4M2QwZGVuMzY4aXkwdjJqYmtrbHNxbjNjazc1b25od3oweDU3dyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/S1SnLg08CxnUGqyqha/giphy.gif"},
+      {text: "Rot", gif: "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExYW1xeXY0anNmeHY4aTVmaHl2c2R3bXJqYnl4MjJ2eG15MG83cXR5bCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/fUQ4rhUZJYiQsas6WD/giphy.gif"},
+      {text: "Grün", gif: "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExMDhpbnJvazU0bW93MDFxMWR2enNtMjYwMjJlYmtsdzRicXc1ODhpeCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/O34OShDsHVtJkanlXv/giphy.gif"},
+      {text: "Weiß", gif: "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExbXJiZzhoMWVoMjYzMzNxemQzb3V1d3c0OGJnbzc5cmN4dGEzOWh4bSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/FZuC4kSIAe7MTXyHuJ/giphy.gif"},
+      {text: "Andere"}
+    ],
+    key: "farbe"
+  }
+];
+
+function nextStep(){
+  if(currentStep >= 0 && selectedOption !== null){
+    answers[steps[currentStep].key] = selectedOption;
+    selectedOption = null;
+  }
+
+  currentStep++;
+  const container = document.getElementById("options");
+  const text = document.getElementById("text");
+  const gifContainer = document.getElementById("gif");
+  const nextBtn = document.getElementById("nextBtn");
+
+  container.innerHTML = "";
+  gifContainer.innerHTML = "";
+  nextBtn.style.display = "none";
+
+  if(currentStep >= steps.length){
+    text.innerHTML = "✅ Vielen Dank! Deine Antworten werden gesendet...";
+    sendAnswers();
+    return;
+  }
+
+  const step = steps[currentStep];
+  text.textContent = step.question;
+
+  step.options.forEach(option => {
+    const btn = document.createElement("button");
+    btn.textContent = option.text;
+    btn.onclick = () => {
+      selectedOption = option.text;
+      gifContainer.innerHTML = "";
+
+      if(option.text === "Andere"){
+        if(!document.getElementById("otherInput")){
+          const input = document.createElement("input");
+          input.type = "text";
+          input.id = "otherInput";
+          input.placeholder = "Schreibe deinen eigenen Vorschlag ✍️";
+          input.oninput = () => { selectedOption = input.value; };
+          container.appendChild(input);
+        }
+      } else if(option.gif){
+        const img = document.createElement("img");
+        img.src = option.gif;
+        gifContainer.appendChild(img);
+      }
+
+      nextBtn.style.display = "block";
+    };
+    container.appendChild(btn);
+  });
+}
+
+function sendAnswers(){
+  fetch("https://lover-service.onrender.com/send_to_telegram", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(answers)
+  }).then(res => {
+    if(res.ok){
+      alert("🎉 Antworten erfolgreich gesendet!\n",
+        "Warten Sie auf die Bestätigung in WhatsApp"
+      );
+      location.reload();
+    } else {
+      alert("❌ Fehler beim Senden");
+    }
+  }).catch(err => {
+    alert("❌ Netzwerkfehler: " + err);
+  });
+}
+</script>
+
+</body>
+</html>
